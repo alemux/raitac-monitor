@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Raitac Monitor - Log</title>
+    <link rel="stylesheet" href="/css/tabler.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="page">
+        <header class="navbar navbar-expand-md navbar-light">
+            <div class="container-xl">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-nav flex-row order-md-last">
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown">
+                            <span class="avatar avatar-sm" style="background-image: url(/images/raitac-logo.png)"></span>
+                            <div class="d-none d-xl-block ps-2">
+                                <div>Raitac Monitor</div>
+                                <div class="mt-1 small text-muted">Sistema Monitoraggio</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="collapse navbar-collapse" id="navbar-menu">
+                    <div class="d-flex flex-column flex-md-row flex-fill align-items-stretch align-items-md-center">
+                        <ul class="navbar-nav">
+                            <li class="nav-item">
+                                <a class="nav-link" href="/">
+                                    <span class="nav-link-icon d-md-none d-lg-inline-block">
+                                        <i class="fas fa-tachometer-alt"></i>
+                                    </span>
+                                    <span class="nav-link-title">Dashboard</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/devices">
+                                    <span class="nav-link-icon d-md-none d-lg-inline-block">
+                                        <i class="fas fa-server"></i>
+                                    </span>
+                                    <span class="nav-link-title">Dispositivi</span>
+                                </a>
+                            </li>
+                            <li class="nav-item active">
+                                <a class="nav-link" href="/logs">
+                                    <span class="nav-link-icon d-md-none d-lg-inline-block">
+                                        <i class="fas fa-list-alt"></i>
+                                    </span>
+                                    <span class="nav-link-title">Log</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/settings">
+                                    <span class="nav-link-icon d-md-none d-lg-inline-block">
+                                        <i class="fas fa-cog"></i>
+                                    </span>
+                                    <span class="nav-link-title">Impostazioni</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="page-wrapper">
+            <div class="page-header d-print-none">
+                <div class="container-xl">
+                    <div class="row g-2 align-items-center">
+                        <div class="col">
+                            <div class="page-pretitle">Storico monitoraggio</div>
+                            <h2 class="page-title">Log di Monitoraggio</h2>
+                        </div>
+                        <div class="col-auto ms-auto d-print-none">
+                            <div class="btn-list">
+                                <select class="form-select form-select-sm" id="days-filter" onchange="loadLogs()">
+                                    <option value="1">Ultimo giorno</option>
+                                    <option value="7" selected>Ultima settimana</option>
+                                    <option value="30">Ultimo mese</option>
+                                    <option value="90">Ultimi 90 giorni</option>
+                                </select>
+                                <button class="btn btn-outline-primary btn-sm" onclick="loadLogs()">
+                                    <i class="fas fa-refresh"></i> Aggiorna
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page-body">
+                <div class="container-xl">
+                    <div class="row row-deck row-cards">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">Log Monitoraggio</h3>
+                                    <div class="card-actions">
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text">
+                                                <i class="fas fa-filter"></i>
+                                            </span>
+                                            <select class="form-select" id="status-filter" onchange="applyFilters()">
+                                                <option value="">Tutti gli stati</option>
+                                                <option value="success">Successo</option>
+                                                <option value="failed">Fallito</option>
+                                                <option value="error">Errore</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-vcenter card-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>ID</th>
+                                                    <th>Dispositivo</th>
+                                                    <th>IP</th>
+                                                    <th>Tipo Controllo</th>
+                                                    <th>Stato</th>
+                                                    <th>Tempo Risposta</th>
+                                                    <th>Data/Ora</th>
+                                                    <th>Errore</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="logs-table">
+                                                <tr>
+                                                    <td colspan="8" class="text-center">
+                                                        <div class="spinner-border text-primary" role="status">
+                                                            <span class="visually-hidden">Caricamento...</span>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/tabler.min.js"></script>
+    <script>
+        let allLogs = [];
+        let filteredLogs = [];
+
+        async function loadLogs() {
+            try {
+                const days = document.getElementById('days-filter').value || 7;
+                const response = await fetch(`/api/logs?limit=1000&days=${days}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    allLogs = result.data;
+                    applyFilters();
+                } else {
+                    showNotification('error', 'Errore caricamento log: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Errore caricamento log:', error);
+                showNotification('error', 'Errore di comunicazione');
+            }
+        }
+
+        function applyFilters() {
+            const statusFilter = document.getElementById('status-filter').value;
+            
+            filteredLogs = allLogs.filter(log => {
+                if (statusFilter && log.status !== statusFilter) {
+                    return false;
+                }
+                return true;
+            });
+
+            updateLogsTable();
+        }
+
+        function updateLogsTable() {
+            const tbody = document.getElementById('logs-table');
+            tbody.innerHTML = '';
+
+            if (filteredLogs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center">Nessun log trovato</td></tr>';
+                return;
+            }
+
+            filteredLogs.forEach(log => {
+                const row = document.createElement('tr');
+                
+                let statusBadge = '';
+                switch(log.status) {
+                    case 'success':
+                        statusBadge = '<span class="badge bg-green">OK</span>';
+                        break;
+                    case 'failed':
+                        statusBadge = '<span class="badge bg-red">FALLITO</span>';
+                        break;
+                    default:
+                        statusBadge = '<span class="badge bg-yellow">ERRORE</span>';
+                }
+
+                let typeBadge = '';
+                switch(log.check_type) {
+                    case 'ping':
+                        typeBadge = '<span class="badge bg-blue">PING</span>';
+                        break;
+                    case 'opcua':
+                        typeBadge = '<span class="badge bg-purple">OPCUA</span>';
+                        break;
+                    case 'ftp':
+                        typeBadge = '<span class="badge bg-orange">FTP</span>';
+                        break;
+                }
+
+                const checkedAt = new Date(log.checked_at).toLocaleString('it-IT');
+                const errorMessage = log.error_message ? 
+                    `<small class="text-muted" title="${log.error_message}">${log.error_message.substring(0, 50)}${log.error_message.length > 50 ? '...' : ''}</small>` : 
+                    '-';
+
+                row.innerHTML = `
+                    <td><span class="text-muted">${log.id}</span></td>
+                    <td><strong>${log.device_name}</strong></td>
+                    <td><code>${log.device_ip}</code></td>
+                    <td>${typeBadge}</td>
+                    <td>${statusBadge}</td>
+                    <td>${log.response_time}ms</td>
+                    <td><small>${checkedAt}</small></td>
+                    <td>${errorMessage}</td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function showNotification(type, message) {
+            const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+            const notification = document.createElement('div');
+            notification.className = `alert ${alertClass} alert-dismissible`;
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            const container = document.querySelector('.page-body .container-xl');
+            container.insertBefore(notification, container.firstChild);
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 5000);
+        }
+
+        // Carica log al caricamento della pagina
+        document.addEventListener('DOMContentLoaded', function() {
+            loadLogs();
+            
+            // Auto-refresh ogni 60 secondi
+            setInterval(loadLogs, 60000);
+        });
+    </script>
+</body>
+</html>
